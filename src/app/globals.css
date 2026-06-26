@@ -1,0 +1,771 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Professional Dark Theme (Flat, Minimal, Standard)
+   ============================================================ */
+
+:root {
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #121212;
+  --bg-card: #18181b;
+  --bg-card-hover: #27272a;
+  
+  --border-primary: #27272a;
+  --border-active: #3f3f46;
+  
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  --accent-blue: #3b82f6;
+  --accent-green: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-red: #ef4444;
+
+  --urgency-low: #10b981;
+  --urgency-low-bg: rgba(16, 185, 129, 0.1);
+  --urgency-moderate: #f59e0b;
+  --urgency-moderate-bg: rgba(245, 158, 11, 0.1);
+  --urgency-high: #ef4444;
+  --urgency-high-bg: rgba(239, 68, 68, 0.1);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+  
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+}
+
+@theme inline {
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-active);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr 370px;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* Sidebar & Panels */
+.sidebar, .analytics-panel {
+  background: var(--bg-secondary);
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sidebar {
+  border-right: 1px solid var(--border-primary);
+}
+.analytics-panel {
+  border-left: 1px solid var(--border-primary);
+}
+
+.sidebar-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.sidebar-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+/* Layer Toggle Buttons */
+.layer-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.layer-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+}
+.layer-btn.active {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.4);
+  color: var(--accent-blue);
+}
+
+/* Map Viewer */
+.map-container {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  background: #121212;
+}
+.map-container .leaflet-container {
+  height: 100%;
+  width: 100%;
+  background: #121212;
+}
+
+.leaflet-control-zoom a {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-primary) !important;
+  border-radius: 0 !important;
+}
+.leaflet-control-zoom a:first-child {
+  border-top-left-radius: var(--radius-sm) !important;
+  border-top-right-radius: var(--radius-sm) !important;
+}
+.leaflet-control-zoom a:last-child {
+  border-bottom-left-radius: var(--radius-sm) !important;
+  border-bottom-right-radius: var(--radius-sm) !important;
+}
+.leaflet-control-zoom a:hover {
+  background: var(--bg-card-hover) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(18, 18, 18, 0.8) !important;
+  color: var(--text-muted) !important;
+  border-top: 1px solid var(--border-primary);
+  border-left: 1px solid var(--border-primary);
+  font-size: 10px !important;
+}
+.leaflet-control-attribution a {
+  color: var(--text-secondary) !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid var(--border-primary) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+.leaflet-popup-tip {
+  background: var(--bg-card) !important;
+}
+
+/* Map Overlays container */
+.map-overlays {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Passes clicks through except for child elements */
+  z-index: 1000; /* Above Leaflet map pane but below popups */
+}
+.map-overlays > * {
+  pointer-events: auto; /* Re-enable clicks on the actual overlay boxes */
+}
+
+/* Map Legend */
+.map-legend {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  background: rgba(24, 24, 27, 0.95);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  min-width: 160px;
+  box-shadow: var(--shadow-md);
+}
+.map-legend-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  border: 1px solid var(--border-active);
+  flex-shrink: 0;
+}
+.legend-gradient {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  margin: 10px 0;
+}
+.legend-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Growth Stage Bar */
+.growth-stage-bar {
+  display: flex;
+  gap: 2px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-primary);
+}
+.growth-stage-segment {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--bg-secondary);
+  transition: all var(--transition-base);
+}
+.growth-stage-segment.active {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Advisory Card */
+.advisory-card {
+  border-radius: var(--radius-md);
+  padding: 16px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-card);
+}
+.advisory-card.urgency-low {
+  border-left: 3px solid var(--urgency-low);
+}
+.advisory-card.urgency-moderate {
+  border-left: 3px solid var(--urgency-moderate);
+}
+.advisory-card.urgency-high {
+  border-left: 3px solid var(--urgency-high);
+}
+
+.advisory-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.advisory-message {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+.advisory-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.advisory-metric {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+}
+.advisory-metric-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.advisory-metric-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Weather Widget */
+.weather-grid {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.weather-day {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  text-align: center;
+}
+.weather-day-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.weather-icon {
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.weather-temp {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.weather-temp-low {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.weather-precip {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* Select & Input */
+.custom-select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+  transition: border-color var(--transition-fast);
+}
+.custom-select:focus {
+  border-color: var(--border-active);
+}
+
+/* Range Slider */
+.custom-range {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 2px;
+  background: var(--border-primary);
+  outline: none;
+}
+.custom-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  cursor: pointer;
+  border: 2px solid var(--bg-card);
+}
+
+/* Chip Buttons */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  padding: 4px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.chip:hover {
+  border-color: var(--border-active);
+  color: var(--text-primary);
+}
+.chip.active {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+/* Sidebar Header */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-primary);
+  margin-bottom: 8px;
+}
+.sidebar-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sidebar-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.sidebar-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Draw Controls */
+.draw-controls-container {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  gap: 8px;
+}
+.draw-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(24, 24, 27, 0.95);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: var(--shadow-sm);
+}
+.draw-btn:hover {
+  border-color: var(--border-active);
+}
+.draw-btn.active {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.4);
+  color: var(--accent-blue);
+}
+
+/* Confidence Badge */
+.confidence-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+}
+.confidence-badge.high {
+  color: var(--accent-green);
+}
+.confidence-badge.medium {
+  color: var(--accent-amber);
+}
+
+/* Recharts Overrides */
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: var(--border-primary) !important;
+}
+.recharts-text {
+  fill: var(--text-muted) !important;
+  font-size: 10px !important;
+}
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-primary) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+.recharts-tooltip-item {
+  color: var(--text-primary) !important;
+}
+
+/* Geoman Toolbar Dark Minimal Override */
+.leaflet-pm-toolbar .leaflet-pm-icon-polygon,
+.leaflet-pm-toolbar .leaflet-pm-icon-edit,
+.leaflet-pm-toolbar .leaflet-pm-icon-delete {
+  filter: invert(1);
+}
+.leaflet-pm-toolbar a {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-primary) !important;
+  color: var(--text-primary) !important;
+}
+.leaflet-pm-toolbar a:hover {
+  background-color: var(--bg-card-hover) !important;
+}
+
+/* Custom Tooltips */
+.has-tooltip {
+  position: relative;
+  display: inline-flex;
+  cursor: help;
+}
+.has-tooltip .tooltip-content {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  z-index: 9999;
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+  box-shadow: var(--shadow-md);
+}
+.has-tooltip .tooltip-content::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: var(--text-primary) transparent transparent transparent;
+}
+.has-tooltip:hover .tooltip-content {
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}
+
+/* Print Styles */
+@media print {
+  body, html {
+    background: white !important;
+    color: black !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  
+  /* ── 2-Column Grid Restructure for Print ── */
+  .dashboard-layout {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 16px !important;
+    height: auto !important;
+    overflow: visible !important;
+    align-items: stretch !important;
+  }
+  
+  /* Hide Sidebar completely */
+  .dashboard-layout > :nth-child(1) {
+    display: none !important;
+  }
+  
+  /* Flatten Analytics Wrapper so its children become grid items */
+  .analytics-panel {
+    display: contents !important;
+  }
+
+  /* 1. Header (Full Width) */
+  .analytics-panel > div:nth-child(1) {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+  }
+  /* 2. Growth Stage Filter (Full Width) */
+  .analytics-panel > div:nth-child(2) {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+  }
+  /* 3. NDVI Chart (Left Column) */
+  .analytics-panel > div:nth-child(3) {
+    grid-column: 1 / 2 !important;
+    grid-row: 3 !important;
+  }
+  
+  /* 4. Satellite Map (Right Column, sibling injected next to chart) */
+  .dashboard-layout > :nth-child(2) {
+    display: block !important;
+    grid-column: 2 / 3 !important;
+    grid-row: 3 !important;
+    height: 100% !important; 
+    min-height: 250px !important;
+    position: relative !important;
+    border: 1px solid #e4e4e7 !important;
+    border-radius: 6px !important;
+    overflow: hidden !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  
+  .leaflet-container {
+    height: 100% !important;
+    width: 100% !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  
+  /* 5. Advisory (Left side of Row 4) */
+  .analytics-panel > div:nth-child(4) {
+    grid-column: 1 / 2 !important;
+    grid-row: 4 !important;
+    margin-top: 0 !important;
+    height: 100% !important;
+  }
+  /* 6. Weather (Right side of Row 4) */
+  .analytics-panel > div:nth-child(5) {
+    grid-column: 2 / 3 !important;
+    grid-row: 4 !important;
+    height: 100% !important;
+  }
+
+  /* Hide map overlays and leaflet controls in print */
+  .sidebar, .map-overlays, .leaflet-control-container {
+    display: none !important;
+  }
+  
+  /* Hide the default farm AOI in print if a custom polygon was drawn */
+  .has-custom-aoi path.default-aoi-layer {
+    display: none !important;
+  }
+  
+  /* Compact styling to force single-page fit */
+  .dashboard-layout {
+    gap: 12px !important;
+  }
+  
+  .sidebar-section {
+    padding: 12px !important;
+  }
+  
+  .advisory-card {
+    border: 1px solid #e4e4e7 !important;
+    background: #fafafa !important;
+    padding: 12px !important;
+  }
+  
+  .weather-widget-container {
+    width: 100% !important;
+    display: block !important;
+  }
+  
+  .weather-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+  
+  .weather-day {
+    width: auto !important;
+    background: #ffffff !important;
+    border: 1px solid #e4e4e7 !important;
+    padding: 8px !important;
+  }
+  
+  .advisory-metric {
+    background: #ffffff !important;
+    border: 1px solid #e4e4e7 !important;
+    padding: 6px !important;
+  }
+  
+  .sidebar-section-title, .advisory-title, .advisory-message, 
+  .weather-temp, .weather-day-label, .advisory-metric-value,
+  .recharts-text, .recharts-tooltip-item {
+    color: black !important;
+  }
+  
+  .growth-stage-bar {
+    border: 1px solid #e4e4e7 !important;
+    background: white !important;
+  }
+  
+  .growth-stage-segment {
+    background: white !important;
+    color: #52525b !important;
+    border-right: 1px solid #e4e4e7 !important;
+  }
+  
+  .growth-stage-segment:last-child {
+    border-right: none !important;
+  }
+  
+  .growth-stage-segment.active {
+    background: #f4f4f5 !important;
+    color: black !important;
+    font-weight: bold !important;
+    border-bottom: 2px solid black !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  
+  .advisory-metric-label, .weather-precip {
+    color: #52525b !important;
+  }
+}
