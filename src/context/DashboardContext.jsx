@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable react-hooks/set-state-in-effect */
 
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import scenarios from "@/data/mockData";
@@ -7,6 +8,7 @@ import { translations } from "@/data/translations";
 const DashboardContext = createContext(null);
 
 export function DashboardProvider({ children }) {
+  const [isMounted, setIsMounted] = useState(false);
   const [activeScenario, setActiveScenario] = useState("scenarioA");
   const [activeLayer, setActiveLayer] = useState("true_color");
   const [selectedWeek, setSelectedWeek] = useState(
@@ -16,8 +18,9 @@ export function DashboardProvider({ children }) {
   // Localization
   const [language, setLanguage] = useState("en");
 
-  // Custom AOI Area
+  // Custom AOI Area and Geometry
   const [drawnPolygonsArea, setDrawnPolygonsArea] = useState(0);
+  const [customAOIGeoJSON, setCustomAOIGeoJSON] = useState(null);
 
   // Simulation Mode
   const [simulationMode, setSimulationMode] = useState(false);
@@ -37,6 +40,8 @@ export function DashboardProvider({ children }) {
     }
     if (savedLayer) setActiveLayer(savedLayer);
     if (savedLanguage) setLanguage(savedLanguage);
+    
+    setIsMounted(true);
   }, []);
 
   // Save to localStorage on change
@@ -71,6 +76,8 @@ export function DashboardProvider({ children }) {
     setLanguage,
     drawnPolygonsArea,
     setDrawnPolygonsArea,
+    customAOIGeoJSON,
+    setCustomAOIGeoJSON,
     simulationMode,
     setSimulationMode,
     simTemp,
@@ -83,6 +90,10 @@ export function DashboardProvider({ children }) {
     setActiveLayer,
     setSelectedWeek,
   };
+
+  if (!isMounted) {
+    return null;
+  }
 
   return (
     <DashboardContext.Provider value={value}>

@@ -1,7 +1,7 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MapContainer, TileLayer, GeoJSON, useMap } from "react-leaflet";
 import L from "leaflet";
 import "@geoman-io/leaflet-geoman-free";
@@ -10,6 +10,12 @@ import { useDashboard } from "@/context/DashboardContext";
 import { cropColors, getMoistureStressColor } from "@/data/mockData";
 import MapLegend from "./MapLegend";
 import DrawControls from "./DrawControls";
+import bbox from "@turf/bbox";
+import voronoi from "@turf/voronoi";
+import { randomPoint } from "@turf/random";
+import intersect from "@turf/intersect";
+import { featureCollection } from "@turf/helpers";
+import { useMemo } from "react";
 
 // Fix Leaflet default icon paths for Next.js bundling
 delete L.Icon.Default.prototype._getIconUrl;
@@ -50,7 +56,7 @@ function MapUpdater() {
 // ── PrintHandler ───────────────────────────────────────────
 // Forces Leaflet to recalculate its container size when entering
 // and exiting print mode, ensuring tiles load correctly in PDF.
-function PrintHandler({ farmGeoJSON }) {
+function PrintHandler({ farmGeoJSON, setIsPrinting }) {
   const map = useMap();
 
   useEffect(() => {
@@ -68,7 +74,7 @@ function PrintHandler({ farmGeoJSON }) {
       // Ensure we only look at truly custom layers (drawn by the user).
       // Geoman returns ALL layers by default, including our default GeoJSON layers.
       // Default GeoJSON layers always have a 'feature' property. User-drawn layers do not.
-      const layers = map.pm.getGeomanLayers().filter(layer => map.hasLayer(layer) && !layer.feature);
+      const layers = map.pm.getGeomanLayers().filter(layer => map.hasLayer(layer) && layer.isUserDrawn);
       
       if (layers.length > 0) {
         container.classList.add('has-custom-aoi');
@@ -94,6 +100,7 @@ function PrintHandler({ farmGeoJSON }) {
     };
 
     const handleTriggerPrint = () => {
+      setIsPrinting(true);
       originalCenter = map.getCenter();
       originalZoom = map.getZoom();
       
@@ -106,7 +113,7 @@ function PrintHandler({ farmGeoJSON }) {
       // are usually not cached in the browser, requiring more time to download.
       setTimeout(() => {
         window.print();
-      }, 2000);
+      }, 5000);
     };
 
     const handleBeforePrint = () => {
@@ -120,6 +127,7 @@ function PrintHandler({ farmGeoJSON }) {
     };
 
     const handleAfterPrint = () => {
+      setIsPrinting(false);
       const container = map.getContainer();
       container.style.width = '';
       container.style.height = '';
@@ -142,7 +150,7 @@ function PrintHandler({ farmGeoJSON }) {
       window.removeEventListener("beforeprint", handleBeforePrint);
       window.removeEventListener("afterprint", handleAfterPrint);
     };
-  }, [map, farmGeoJSON]);
+  }, [map, farmGeoJSON, setIsPrinting]);
 
   return null;
 }
@@ -237,12 +245,80 @@ function OverlaysWrapper() {
 }
 
 export default function MapViewer() {
-  const { activeScenario, activeLayer, currentScenario } = useDashboard();
+  const { activeScenario, activeLayer, currentScenario, drawnPolygonsArea, customAOIGeoJSON } = useDashboard();
+  const [isPrinting, setIsPrinting] = useState(false);
+  const hasCustomAOI = drawnPolygonsArea > 0;
 
   const farmGeoJSON = {
     type: "FeatureCollection",
     features: [currentScenario.farm],
   };
+
+  const customCropClassification = useMemo(() => {
+    if (!customAOIGeoJSON) return null;
+    const features = [];
+    const crops = ["Wheat", "Corn", "Soybean", "Rice", "Gram"];
+    customAOIGeoJSON.features.forEach(userPoly => {
+      try {
+        const box = bbox(userPoly);
+        // Generate random points to act as farm field centroids
+        const points = randomPoint(6, { bbox: box });
+        const voronoiPolygons = voronoi(points, { bbox: box });
+        
+        if (voronoiPolygons && voronoiPolygons.features) {
+          voronoiPolygons.features.forEach((cell, index) => {
+            if (cell) {
+              const intersected = intersect(featureCollection([userPoly, cell]));
+              if (intersected) {
+                intersected.properties = {
+                  crop: crops[index % crops.length],
+                  ndvi: (0.4 + Math.random() * 0.4).toFixed(2),
+                  moisture: (0.4 + Math.random() * 0.4).toFixed(2)
+                };
+                features.push(intersected);
+              }
+            }
+          });
+        }
+      } catch (err) { console.error("Turf Error:", err); }
+    });
+    return { type: "FeatureCollection", features };
+  }, [customAOIGeoJSON]);
+
+  const customMoistureStress = useMemo(() => {
+    if (!customAOIGeoJSON) return null;
+    const features = [];
+    const levels = [
+      { level: 0.15, label: "Low Stress" },
+      { level: 0.32, label: "Moderate Stress" },
+      { level: 0.85, label: "Severe Stress" }
+    ];
+    customAOIGeoJSON.features.forEach(userPoly => {
+      try {
+        const box = bbox(userPoly);
+        const points = randomPoint(5, { bbox: box });
+        const voronoiPolygons = voronoi(points, { bbox: box });
+        
+        if (voronoiPolygons && voronoiPolygons.features) {
+          voronoiPolygons.features.forEach((cell, index) => {
+            if (cell) {
+              const intersected = intersect(featureCollection([userPoly, cell]));
+              if (intersected) {
+                const stress = levels[index % levels.length];
+                intersected.properties = {
+                  stressLevel: stress.level,
+                  label: stress.label,
+                  soilMoisture: Math.round(70 - stress.level * 60)
+                };
+                features.push(intersected);
+              }
+            }
+          });
+        }
+      } catch (err) {}
+    });
+    return { type: "FeatureCollection", features };
+  }, [customAOIGeoJSON]);
 
   return (
     <div className="map-container">
@@ -254,7 +330,7 @@ export default function MapViewer() {
       >
         {/* ── Fly-to on scenario switch ── */}
         <MapUpdater />
-        <PrintHandler farmGeoJSON={farmGeoJSON} />
+        <PrintHandler farmGeoJSON={farmGeoJSON} setIsPrinting={setIsPrinting} />
 
         {/* ── Base satellite tile layer (Esri World Imagery) ── */}
         <TileLayer
@@ -264,7 +340,7 @@ export default function MapViewer() {
         />
 
         {/* ── Crop Type Layer ── */}
-        {activeLayer === "crop_type" && currentScenario.cropClassification && (
+        {!hasCustomAOI && activeLayer === "crop_type" && currentScenario.cropClassification && (
           <GeoJSON
             key={`crop-${activeScenario}-${activeLayer}`}
             data={currentScenario.cropClassification}
@@ -272,29 +348,64 @@ export default function MapViewer() {
             onEachFeature={onEachCropFeature}
           />
         )}
+        {hasCustomAOI && activeLayer === "crop_type" && customCropClassification && (
+          <GeoJSON
+            key={`custom-crop-${activeLayer}-${drawnPolygonsArea}`}
+            data={customCropClassification}
+            style={cropStyle}
+            onEachFeature={onEachCropFeature}
+          />
+        )}
 
         {/* ── Moisture Stress Layer ── */}
-        {activeLayer === "moisture_stress" &&
-          currentScenario.moistureStress && (
+        {!hasCustomAOI && activeLayer === "moisture_stress" && currentScenario.moistureStress && (
             <GeoJSON
               key={`moisture-${activeScenario}-${activeLayer}`}
               data={currentScenario.moistureStress}
               style={moistureStyle}
               onEachFeature={onEachMoistureFeature}
             />
-          )}
+        )}
+        {hasCustomAOI && activeLayer === "moisture_stress" && customMoistureStress && (
+          <GeoJSON
+            key={`custom-moisture-${activeLayer}-${drawnPolygonsArea}`}
+            data={customMoistureStress}
+            style={moistureStyle}
+            onEachFeature={onEachMoistureFeature}
+          />
+        )}
 
-        {/* ── Farm Boundary (always visible) ── */}
-        <GeoJSON
-          key={`boundary-${activeScenario}`}
-          data={farmGeoJSON}
-          style={farmBoundaryStyle}
-          onEachFeature={onFarmFeature}
-        />
+        {/* ── True Color / Custom AOI Outline ── */}
+        {hasCustomAOI && activeLayer === "true_color" && customAOIGeoJSON && (
+          <GeoJSON
+            key={`custom-true-color-${drawnPolygonsArea}`}
+            data={customAOIGeoJSON}
+            style={{ color: '#3b82f6', fillColor: '#3b82f6', fillOpacity: 0.2, weight: 2 }}
+          />
+        )}
+
+        {/* ── Farm Boundary (always visible unless custom AOI drawn) ── */}
+        {!hasCustomAOI && (
+          <GeoJSON
+            key={`boundary-${activeScenario}`}
+            data={farmGeoJSON}
+            style={farmBoundaryStyle}
+            onEachFeature={onFarmFeature}
+          />
+        )}
         
         {/* ── Overlays ── */}
         <OverlaysWrapper />
       </MapContainer>
+
+      {/* ── Print Loading Overlay ── */}
+      {isPrinting && (
+        <div className="absolute inset-0 z-[9999] flex flex-col items-center justify-center print:hidden" style={{ background: "var(--bg-primary)" }}>
+          <div className="animate-spin w-12 h-12 border-4 border-[var(--accent-blue)] border-t-transparent rounded-full mb-4"></div>
+          <div style={{ color: "var(--text-primary)", fontSize: "16px", fontWeight: 600 }}>Preparing PDF Layout...</div>
+          <div style={{ color: "var(--text-muted)", fontSize: "13px", marginTop: "8px" }}>Fetching high-resolution satellite tiles for printing</div>
+        </div>
+      )}
     </div>
   );
 }
