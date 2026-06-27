@@ -13,7 +13,7 @@ const legendCrops = [
 ];
 
 export default function MapLegend() {
-  const { activeLayer } = useDashboard();
+  const { activeLayer, drawnPolygonsArea } = useDashboard();
 
   // ── True-color (satellite) legend ───────────────────────
   if (activeLayer === "true_color") {
@@ -25,10 +25,10 @@ export default function MapLegend() {
             className="legend-color"
             style={{
               background: "transparent",
-              border: "2px dashed #ffffff",
+              border: drawnPolygonsArea > 0 ? "2px solid #3b82f6" : "2px dashed #ffffff",
             }}
           />
-          <span>Farm Boundary</span>
+          <span>{drawnPolygonsArea > 0 ? "Custom Boundary" : "Farm Boundary"}</span>
         </div>
       </div>
     );

@@ -13,7 +13,7 @@ export default function Analytics() {
   const handleExportCSV = () => {
     const data = currentScenario.timeSeries;
     const header = "Week,Date,GrowthStage,NDVI,MoistureStress\n";
-    const rows = data.map(d => `${d.week},${d.date},${d.stage},${d.ndvi},${d.moisture}`).join("\n");
+    const rows = data.map(d => `"${d.week}","${d.date}","${d.stage}","${d.ndvi}","${d.moisture}"`).join("\n");
     const csv = header + rows;
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
